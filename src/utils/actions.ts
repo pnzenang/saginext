@@ -606,19 +606,27 @@ const awaitingVerificationMessage = (paymentType: string, amount: number) =>
   `Your ${paymentType} payment of ${currencyFormatter.format(amount)} is still waiting for SAGI to verify it. You can record another amount after it is verified.`
 
 // Only one submitted amount can wait for verification at a time.
-const assertNoContributionPaymentAwaitingVerification = async (client: Prisma.TransactionClient | typeof db, associationCode: string) => {
+const assertNoContributionPaymentAwaitingVerification = async (
+  client: Prisma.TransactionClient | typeof db,
+  associationCode: string
+) => {
   const payment = await client.associationContributionPayment.findUnique({ where: { associationCode } })
   const { amountSent, amountVerified } = getContributionPaymentAmountsForMonth(payment)
   const amountAwaiting = roundCurrencyAmount(amountSent - amountVerified)
 
-  if (amountAwaiting > 0) throw new Error(awaitingVerificationMessage(associationPaymentTypes.contribution, amountAwaiting))
+  if (amountAwaiting > 0)
+    throw new Error(awaitingVerificationMessage(associationPaymentTypes.contribution, amountAwaiting))
 }
 
-const assertNoRegistrationPaymentAwaitingVerification = async (client: Prisma.TransactionClient | typeof db, associationCode: string) => {
+const assertNoRegistrationPaymentAwaitingVerification = async (
+  client: Prisma.TransactionClient | typeof db,
+  associationCode: string
+) => {
   const payment = await client.associationRegistrationPayment.findUnique({ where: { associationCode } })
   const amountAwaiting = roundCurrencyAmount(decimalToNumber(payment?.amountSent))
 
-  if (amountAwaiting > 0) throw new Error(awaitingVerificationMessage(associationPaymentTypes.registration, amountAwaiting))
+  if (amountAwaiting > 0)
+    throw new Error(awaitingVerificationMessage(associationPaymentTypes.registration, amountAwaiting))
 }
 
 const getRequiredFormValue = (formData: FormData, fieldName: string) => {
@@ -8329,12 +8337,15 @@ export const reviewDeceasedMemberDocumentAction = async (
       select: {
         associationCode: true,
         documentType: true,
-        id: true
+        id: true,
+        status: true
       },
       where: {
         id: documentId
       }
     })
+
+    const isUndoingApproval = document?.status === 'approved' && status === 'submitted'
 
     const { count } = await db.deceasedMemberDocument.updateMany({
       data: {
@@ -8352,22 +8363,27 @@ export const reviewDeceasedMemberDocumentAction = async (
     }
 
     if (document) {
+      const documentLabel =
+        deceasedMemberDocumentLabels[document.documentType as DeceasedMemberDocumentType] ?? document.documentType
+
       await recordDashboardActivity({
-        action: `death_document_${status}`,
+        action: isUndoingApproval ? 'death_document_approval_undone' : `death_document_${status}`,
         actorClerkId: user.id,
         associationCode: document.associationCode,
         dashboardScope: dashboardActivityScopes.admin,
         entityId: document.id,
         entityType: 'death_documentation',
-        summary: `Marked ${
-          deceasedMemberDocumentLabels[document.documentType as DeceasedMemberDocumentType] ?? document.documentType
-        } ${status}.${status === 'rejected' && rejectionReason ? ` Reason: ${rejectionReason}` : ''}`
+        summary: isUndoingApproval
+          ? `Undid approval of ${documentLabel}; it is back to submitted for review.`
+          : `Marked ${documentLabel} ${status}.${status === 'rejected' && rejectionReason ? ` Reason: ${rejectionReason}` : ''}`
       })
     }
 
     revalidateDeathDocumentationViews()
 
-    return { message: `Document marked ${status}` }
+    return {
+      message: isUndoingApproval ? 'Approval undone. The document is back to submitted.' : `Document marked ${status}`
+    }
   } catch (error) {
     return renderError(error)
   }

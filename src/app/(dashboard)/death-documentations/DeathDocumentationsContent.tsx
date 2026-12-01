@@ -123,7 +123,7 @@ const getCaseSearchText = (deceasedMember: DeathDocumentationCase) =>
     .toLowerCase()
 
 const ReviewDocumentControls = ({ uploadedDocument }: { uploadedDocument: DeathDocumentationDocument }) => {
-  if (uploadedDocument.status === 'approved') return null
+  const isApproved = uploadedDocument.status === 'approved'
 
   return (
     <div className='mt-3 grid gap-2 rounded-md border bg-white/60 p-2 dark:bg-black/10'>
@@ -134,10 +134,13 @@ const ReviewDocumentControls = ({ uploadedDocument }: { uploadedDocument: DeathD
       <div className='grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)]'>
         <FormContainer action={reviewDeceasedMemberDocumentAction}>
           <input type='hidden' name='documentId' value={uploadedDocument.id} />
-          <input type='hidden' name='status' value='approved' />
+          <input type='hidden' name='status' value={isApproved ? 'submitted' : 'approved'} />
           <SubmitButton
-            text='Approve'
-            className='h-8 w-full bg-green-700 px-3 text-xs normal-case hover:bg-green-800 sm:w-auto'
+            text={isApproved ? 'Undo approval' : 'Approve'}
+            className={cn(
+              'h-8 w-full px-3 text-xs normal-case sm:w-auto',
+              isApproved ? 'bg-amber-700 hover:bg-amber-800' : 'bg-green-700 hover:bg-green-800'
+            )}
           />
         </FormContainer>
         <FormContainer action={reviewDeceasedMemberDocumentAction} className='grid gap-2 sm:grid-cols-[1fr_auto]'>
