@@ -14,7 +14,7 @@ const createProfileCopy = {
   en: {
     title: 'create association profile',
     labels: {
-      associationName: 'Group Name',
+      associationName: "Your Group's Name",
       associationCode: '4-Letter Group Code',
       firstDelegateFullName: 'First Delegate Name',
       firstDelegatePhoneNumber: 'First Delegate Phone Number',
@@ -27,17 +27,16 @@ const createProfileCopy = {
       thirdDelegateEmail: 'Board Member Email'
     },
     help: {
-      associationName:
-        'The full name of your association, group or family, as your members know it (for example: FRIENDLY FAMILY OF OHIO). It appears on your members’ records and on SAGI lists.',
+      associationName: 'The name you would like your group to be addressed by (for example: FRIENDLY FAMILY OF OHIO).',
       associationCode:
-        'Exactly 4 letters, no numbers or spaces, that identify your group. Most groups use their initials (for example: FFOH for Friendly Family of Ohio). If your group already has a SAGI code, enter that same code. The code becomes part of every member ID (ASFFOH123456) and cannot be changed later. If it is already taken, choose another.'
+        'Exactly 4 letters, no numbers or spaces, that identify your group. Most groups use their initials (for example: FFOH for Friendly Family of Ohio). If your group already has a 4-letter code, enter that same code. The code becomes part of every member ID (ASFFOH123456) and cannot be changed later. If it is already taken, choose another.'
     },
     submit: 'Create Profile'
   },
   fr: {
     title: "créer le profil de l'association",
     labels: {
-      associationName: 'Nom du groupe',
+      associationName: 'Nom de votre groupe',
       associationCode: 'Code du groupe (4 lettres)',
       firstDelegateFullName: 'Nom du premier délégué',
       firstDelegatePhoneNumber: 'Téléphone du premier délégué',
@@ -51,9 +50,9 @@ const createProfileCopy = {
     },
     help: {
       associationName:
-        'Le nom complet de votre association, groupe ou famille, tel que vos membres le connaissent (par exemple : FRIENDLY FAMILY OF OHIO). Il apparaît sur les fiches de vos membres et sur les listes de SAGI.',
+        'Le nom par lequel vous souhaitez que votre groupe soit désigné (par exemple : FRIENDLY FAMILY OF OHIO).',
       associationCode:
-        'Exactement 4 lettres, sans chiffres ni espaces, qui identifient votre groupe. La plupart des groupes utilisent leurs initiales (par exemple : FFOH pour Friendly Family of Ohio). Si votre groupe a déjà un code SAGI, saisissez ce même code. Le code fait partie de chaque identifiant de membre (ASFFOH123456) et ne peut plus être modifié ensuite. S’il est déjà pris, choisissez-en un autre.'
+        'Exactement 4 lettres, sans chiffres ni espaces, qui identifient votre groupe. La plupart des groupes utilisent leurs initiales (par exemple : FFOH pour Friendly Family of Ohio). Si votre groupe a déjà un code de 4 lettres, saisissez ce même code. Le code fait partie de chaque identifiant de membre (ASFFOH123456) et ne peut plus être modifié ensuite. S’il est déjà pris, choisissez-en un autre.'
     },
     submit: 'Créer le profil'
   }
