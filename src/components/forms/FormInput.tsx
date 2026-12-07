@@ -15,12 +15,14 @@ type FormInputProps = {
   placeholder?: string
   readOnly?: boolean
   truncateLabel?: boolean
+  description?: string
 } & Pick<ComponentProps<'input'>, 'autoComplete' | 'inputMode' | 'maxLength' | 'pattern' | 'title'>
 
 const FormInput = (props: FormInputProps) => {
   const {
     autoComplete,
     defaultValue,
+    description,
     inputMode,
     label,
     maxLength,
@@ -81,7 +83,7 @@ const FormInput = (props: FormInputProps) => {
       onPointerDown={truncateLabel ? handleLabelPointerDown : undefined}
       className={
         truncateLabel
-          ? 'mb-1 block max-w-full cursor-help truncate whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+          ? 'focus-visible:ring-ring mb-1 block max-w-full cursor-help truncate whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-offset-2'
           : 'mb-1 break-words capitalize'
       }
     >
@@ -98,7 +100,7 @@ const FormInput = (props: FormInputProps) => {
             align='start'
             side='top'
             sideOffset={4}
-            className='max-w-[min(22rem,calc(100vw-2rem))] whitespace-normal text-left leading-5'
+            className='max-w-[min(22rem,calc(100vw-2rem))] text-left leading-5 whitespace-normal'
           >
             {displayLabel}
           </TooltipContent>
@@ -122,8 +124,14 @@ const FormInput = (props: FormInputProps) => {
         inputMode={inputMode}
         onFocus={showLabelTooltip}
         onBlur={hideLabelTooltip}
-        className='border-primary read-only:bg-muted read-only:text-muted-foreground read-only:cursor-not-allowed border uppercase'
+        aria-describedby={description ? `${name}-description` : undefined}
+        className='border-primary read-only:bg-muted read-only:text-muted-foreground border uppercase read-only:cursor-not-allowed'
       />
+      {description ? (
+        <p id={`${name}-description`} className='text-muted-foreground mt-1.5 text-xs leading-5'>
+          {description}
+        </p>
+      ) : null}
     </div>
   )
 }

@@ -326,7 +326,10 @@ const DeathDocumentationDetailsForm = ({ deceasedMember }: { deceasedMember: Dea
             />
           </div>
         </div>
-        <SubmitButton text='Save documentation details' className='h-9 w-full text-sm normal-case sm:w-fit' />
+        <SubmitButton
+          text='Save family contact and country of death'
+          className='h-9 w-full text-sm normal-case sm:w-fit'
+        />
       </FormContainer>
 
       {requiresInternationalDocuments ? (

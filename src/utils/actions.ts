@@ -8002,7 +8002,7 @@ export const updateDeathDocumentationDetailsAction = async (
 
     revalidateDeathDocumentationViews()
 
-    return { message: 'Death documentation details saved successfully' }
+    return { message: 'Family contact and country of death saved successfully' }
   } catch (error) {
     return renderError(error)
   }
