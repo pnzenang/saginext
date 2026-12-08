@@ -33,6 +33,7 @@ import {
   deceasedMemberDocumentStatuses,
   deceasedMemberDocumentTypes,
   getRequiredDeceasedMemberDocumentTypes,
+  getDeathDocumentDeadlineStatus,
   hasApprovedRequiredDeceasedMemberDocuments,
   memberStatus,
   memberTransferRequestStatuses,
@@ -7169,6 +7170,7 @@ export const fetchDeceasedMembersAction = async () => {
     include: {
       documents: {
         select: {
+          createdAt: true,
           documentType: true,
           status: true
         }
@@ -7187,7 +7189,12 @@ export const fetchDeceasedMembersAction = async () => {
       placeOfDeathCountry: member.placeOfDeathCountry
     }),
     hasRejectedDeathDocuments: documents.some(document => document.status === 'rejected'),
-    hasSubmittedDeathDocuments: documents.some(document => document.status === 'submitted')
+    hasSubmittedDeathDocuments: documents.some(document => document.status === 'submitted'),
+    documentDeadlineStatus: getDeathDocumentDeadlineStatus({
+      dateOfDeath: member.dateOfDeath,
+      documents,
+      placeOfDeathCountry: member.placeOfDeathCountry
+    })
   }))
 }
 
@@ -7282,6 +7289,7 @@ export const fetchDeceasedMembersActionAdmin = async () => {
     include: {
       documents: {
         select: {
+          createdAt: true,
           documentType: true,
           status: true
         }
@@ -7300,7 +7308,12 @@ export const fetchDeceasedMembersActionAdmin = async () => {
       placeOfDeathCountry: member.placeOfDeathCountry
     }),
     hasRejectedDeathDocuments: documents.some(document => document.status === 'rejected'),
-    hasSubmittedDeathDocuments: documents.some(document => document.status === 'submitted')
+    hasSubmittedDeathDocuments: documents.some(document => document.status === 'submitted'),
+    documentDeadlineStatus: getDeathDocumentDeadlineStatus({
+      dateOfDeath: member.dateOfDeath,
+      documents,
+      placeOfDeathCountry: member.placeOfDeathCountry
+    })
   }))
 }
 

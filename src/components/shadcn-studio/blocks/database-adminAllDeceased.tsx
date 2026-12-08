@@ -72,7 +72,7 @@ import { cn } from '@/lib/utils'
 import { getTableCellTitle } from '@/utils/table'
 import { getSelectFilterValues } from '@/utils/table-filter-values'
 
-import { contributionStatus, type DeceasedMemberType } from '@/utils/types'
+import { contributionStatus, getDaysFromDeathToAnnouncement, type DeceasedMemberType } from '@/utils/types'
 import { deleteDeceasedMemberAction, updateSelectedDeceasedContributionStatusAction } from '@/utils/actions'
 import FormContainer from '@/components/forms/FormContainer'
 import PaginationControls from '@/components/global/PaginationControls'
@@ -272,13 +272,53 @@ const columns: ColumnDef<DeceasedMemberType>[] = [
       const field = row.getValue('createdAt') as Date
 
       const formattedAnnouncementDate = day(field).format('MMM D, YYYY')
+      const daysAfterDeath = getDaysFromDeathToAnnouncement(row.original.dateOfDeath, field)
 
-      return <div>{formattedAnnouncementDate}</div>
+      return (
+        <div className='whitespace-nowrap'>
+          {formattedAnnouncementDate}
+          {daysAfterDeath === null ? null : (
+            <span className='text-muted-foreground'>
+              {' '}
+              ({daysAfterDeath === 0 ? 'same day' : `${daysAfterDeath} ${Math.abs(daysAfterDeath) === 1 ? 'day' : 'days'}`})
+            </span>
+          )}
+        </div>
+      )
     },
     meta: {
       label: 'Date Announced'
     },
-    size: 82
+    size: 120
+  },
+  {
+    header: 'Status',
+    accessorKey: 'documentDeadlineStatus',
+    cell: ({ row }) => {
+      const status = row.getValue('documentDeadlineStatus') as string | undefined
+
+      const styles = {
+        Awaiting_Contribution: 'bg-green-600/20 text-green-800 dark:bg-green-400/25 dark:text-green-300',
+        Awaiting_Documents: 'bg-amber-600/20 text-amber-800 dark:bg-amber-400/25 dark:text-amber-300',
+        Expired: 'bg-destructive/10 text-destructive dark:bg-destructive/10 dark:text-destructive'
+      }[status ?? '']
+
+      return status ? (
+        <Badge
+          className={cn(
+            'w-full max-w-full justify-start truncate rounded-sm border-none text-left text-xs focus-visible:outline-none',
+            styles
+          )}
+        >
+          {status.replaceAll('_', ' ')}
+        </Badge>
+      ) : null
+    },
+    meta: {
+      filterVariant: 'select',
+      label: 'Status (180-day documents)'
+    },
+    size: 96
   },
   {
     header: 'Contrib.',
@@ -356,6 +396,7 @@ const DeceasedMembersDataTable = ({ data }: { data: DeceasedMemberType[] }) => {
     columns,
     state: {
       columnFilters,
+      columnVisibility: { associationName: false },
       pagination,
       rowSelection
     },
