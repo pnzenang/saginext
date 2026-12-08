@@ -253,7 +253,12 @@ export const hasApprovedRequiredDeceasedMemberDocuments = (
 
 export const deathDocumentDeadlineDays = 180
 
-export const deathDocumentDeadlineStatuses = ['Awaiting_Contribution', 'Awaiting_Documents', 'Expired'] as const
+export const deathDocumentDeadlineStatuses = [
+  'Completed',
+  'Awaiting_Contribution',
+  'Awaiting_Documents',
+  'Expired'
+] as const
 
 export type DeathDocumentDeadlineStatus = (typeof deathDocumentDeadlineStatuses)[number]
 
@@ -284,15 +289,19 @@ export const getDaysFromDeathToAnnouncement = (dateOfDeath: string, announcedAt:
   return Math.round((announcedDay - deathDay) / dayInMilliseconds)
 }
 
+// Completed: the contribution for this death is completed.
 // Awaiting_Contribution: every required document was received (uploaded and not rejected) within 180 days of death.
 // Awaiting_Documents: documents are still missing but the 180-day window is still open.
 // Expired: the window closed before every required document was received.
 export const getDeathDocumentDeadlineStatus = (
   deceasedMember: Pick<DeceasedMemberType, 'dateOfDeath' | 'placeOfDeathCountry'> & {
+    contributionStatus?: string | null
     documents?: Pick<DeceasedMemberDocument, 'createdAt' | 'documentType' | 'status'>[]
   },
   now = new Date()
 ): DeathDocumentDeadlineStatus => {
+  if (deceasedMember.contributionStatus === 'Contribution_Completed') return 'Completed'
+
   const deathDay = parseDateOfDeath(deceasedMember.dateOfDeath)
   const deadline = deathDay === null ? null : deathDay + (deathDocumentDeadlineDays + 1) * dayInMilliseconds
   const documentsByType = new Map(deceasedMember.documents?.map(document => [document.documentType, document]) ?? [])

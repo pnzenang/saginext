@@ -280,7 +280,11 @@ const columns: ColumnDef<DeceasedMemberType>[] = [
           {daysAfterDeath === null ? null : (
             <span className='text-muted-foreground'>
               {' '}
-              ({daysAfterDeath === 0 ? 'same day' : `${daysAfterDeath} ${Math.abs(daysAfterDeath) === 1 ? 'day' : 'days'}`})
+              (
+              {daysAfterDeath === 0
+                ? 'same day'
+                : `${daysAfterDeath} ${Math.abs(daysAfterDeath) === 1 ? 'day' : 'days'}`}
+              )
             </span>
           )}
         </div>
@@ -298,7 +302,8 @@ const columns: ColumnDef<DeceasedMemberType>[] = [
       const status = row.getValue('documentDeadlineStatus') as string | undefined
 
       const styles = {
-        Awaiting_Contribution: 'bg-green-600/20 text-green-800 dark:bg-green-400/25 dark:text-green-300',
+        Completed: 'bg-green-600/20 text-green-800 dark:bg-green-400/25 dark:text-green-300',
+        Awaiting_Contribution: 'bg-blue-600/20 text-blue-800 dark:bg-blue-400/25 dark:text-blue-300',
         Awaiting_Documents: 'bg-amber-600/20 text-amber-800 dark:bg-amber-400/25 dark:text-amber-300',
         Expired: 'bg-destructive/10 text-destructive dark:bg-destructive/10 dark:text-destructive'
       }[status ?? '']

@@ -7191,6 +7191,7 @@ export const fetchDeceasedMembersAction = async () => {
     hasRejectedDeathDocuments: documents.some(document => document.status === 'rejected'),
     hasSubmittedDeathDocuments: documents.some(document => document.status === 'submitted'),
     documentDeadlineStatus: getDeathDocumentDeadlineStatus({
+      contributionStatus: member.contributionStatus,
       dateOfDeath: member.dateOfDeath,
       documents,
       placeOfDeathCountry: member.placeOfDeathCountry
@@ -7310,6 +7311,7 @@ export const fetchDeceasedMembersActionAdmin = async () => {
     hasRejectedDeathDocuments: documents.some(document => document.status === 'rejected'),
     hasSubmittedDeathDocuments: documents.some(document => document.status === 'submitted'),
     documentDeadlineStatus: getDeathDocumentDeadlineStatus({
+      contributionStatus: member.contributionStatus,
       dateOfDeath: member.dateOfDeath,
       documents,
       placeOfDeathCountry: member.placeOfDeathCountry
