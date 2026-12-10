@@ -127,6 +127,7 @@ export type DeceasedMemberType = {
   hasRejectedDeathDocuments?: boolean
   hasSubmittedDeathDocuments?: boolean
   documentDeadlineStatus?: DeathDocumentDeadlineStatus
+  documentDeadlineDate?: string | null
   createdAt: Date
   updatedAt: Date
 }
@@ -253,12 +254,7 @@ export const hasApprovedRequiredDeceasedMemberDocuments = (
 
 export const deathDocumentDeadlineDays = 180
 
-export const deathDocumentDeadlineStatuses = [
-  'Completed',
-  'Awaiting_Contribution',
-  'Awaiting_Documents',
-  'Expired'
-] as const
+export const deathDocumentDeadlineStatuses = ['Completed', 'Awaiting_Contribution', 'Expires', 'Expired'] as const
 
 export type DeathDocumentDeadlineStatus = (typeof deathDocumentDeadlineStatuses)[number]
 
@@ -289,36 +285,45 @@ export const getDaysFromDeathToAnnouncement = (dateOfDeath: string, announcedAt:
   return Math.round((announcedDay - deathDay) / dayInMilliseconds)
 }
 
+// Last day (YYYY-MM-DD) of the 180-day window after the date of death, or null when the date can't be read.
+export const getDeathDocumentDeadlineDate = (dateOfDeath: string) => {
+  const deathDay = parseDateOfDeath(dateOfDeath)
+
+  if (deathDay === null) return null
+
+  return new Date(deathDay + deathDocumentDeadlineDays * dayInMilliseconds).toISOString().slice(0, 10)
+}
+
+const getTodayInUsEastern = (now: Date) =>
+  new Intl.DateTimeFormat('en-CA', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'America/New_York',
+    year: 'numeric'
+  }).format(now)
+
 // Completed: the contribution for this death is completed.
-// Awaiting_Contribution: every required document was received (uploaded and not rejected) within 180 days of death.
-// Awaiting_Documents: documents are still missing but the 180-day window is still open.
-// Expired: the window closed before every required document was received.
+// Awaiting_Contribution: the contribution is underway, or every required document is approved.
+// Expires / Expired: required documents are not all approved yet; the 180-day deadline is still ahead / has passed.
 export const getDeathDocumentDeadlineStatus = (
   deceasedMember: Pick<DeceasedMemberType, 'dateOfDeath' | 'placeOfDeathCountry'> & {
     contributionStatus?: string | null
-    documents?: Pick<DeceasedMemberDocument, 'createdAt' | 'documentType' | 'status'>[]
+    documents?: Pick<DeceasedMemberDocument, 'documentType' | 'status'>[]
   },
   now = new Date()
 ): DeathDocumentDeadlineStatus => {
   if (deceasedMember.contributionStatus === 'Contribution_Completed') return 'Completed'
 
-  const deathDay = parseDateOfDeath(deceasedMember.dateOfDeath)
-  const deadline = deathDay === null ? null : deathDay + (deathDocumentDeadlineDays + 1) * dayInMilliseconds
-  const documentsByType = new Map(deceasedMember.documents?.map(document => [document.documentType, document]) ?? [])
-
-  const requiredDocuments = getRequiredDeceasedMemberDocumentTypes(deceasedMember).map(documentType =>
-    documentsByType.get(documentType)
-  )
-
-  const allReceived = requiredDocuments.every(document => document && document.status !== 'rejected')
-
-  if (allReceived) {
-    const lastReceivedAt = Math.max(...requiredDocuments.map(document => new Date(document!.createdAt).getTime()))
-
-    return deadline === null || lastReceivedAt < deadline ? 'Awaiting_Contribution' : 'Expired'
+  if (
+    deceasedMember.contributionStatus === 'Contribution_Underway' ||
+    hasApprovedRequiredDeceasedMemberDocuments(deceasedMember)
+  ) {
+    return 'Awaiting_Contribution'
   }
 
-  return deadline === null || now.getTime() < deadline ? 'Awaiting_Documents' : 'Expired'
+  const deadlineDate = getDeathDocumentDeadlineDate(deceasedMember.dateOfDeath)
+
+  return deadlineDate && getTodayInUsEastern(now) <= deadlineDate ? 'Expires' : 'Expired'
 }
 
 export type DeceasedMemberWithDocuments = DeceasedMemberType & {

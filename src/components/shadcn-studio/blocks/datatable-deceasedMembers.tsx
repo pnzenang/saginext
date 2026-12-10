@@ -296,7 +296,7 @@ const columns: ColumnDef<DeceasedMemberType>[] = [
       const styles = {
         Completed: 'bg-green-600/20 text-green-800 dark:bg-green-400/25 dark:text-green-300',
         Awaiting_Contribution: 'bg-blue-600/20 text-blue-800 dark:bg-blue-400/25 dark:text-blue-300',
-        Awaiting_Documents: 'bg-amber-600/20 text-amber-800 dark:bg-amber-400/25 dark:text-amber-300',
+        Expires: 'bg-amber-600/20 text-amber-800 dark:bg-amber-400/25 dark:text-amber-300',
         Expired: 'bg-destructive/10 text-destructive dark:bg-destructive/10 dark:text-destructive'
       }[status ?? '']
 
@@ -308,6 +308,9 @@ const columns: ColumnDef<DeceasedMemberType>[] = [
           )}
         >
           {status.replaceAll('_', ' ')}
+          {(status === 'Expires' || status === 'Expired') && row.original.documentDeadlineDate
+            ? ` ${day(row.original.documentDeadlineDate).format('MMM D, YYYY')}`
+            : null}
         </Badge>
       ) : null
     },
@@ -315,7 +318,7 @@ const columns: ColumnDef<DeceasedMemberType>[] = [
       filterVariant: 'select',
       label: 'Status (180-day documents)'
     },
-    size: 96
+    size: 130
   },
   {
     header: 'Contrib.',

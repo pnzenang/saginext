@@ -33,6 +33,7 @@ import {
   deceasedMemberDocumentStatuses,
   deceasedMemberDocumentTypes,
   getRequiredDeceasedMemberDocumentTypes,
+  getDeathDocumentDeadlineDate,
   getDeathDocumentDeadlineStatus,
   hasApprovedRequiredDeceasedMemberDocuments,
   memberStatus,
@@ -7195,7 +7196,8 @@ export const fetchDeceasedMembersAction = async () => {
       dateOfDeath: member.dateOfDeath,
       documents,
       placeOfDeathCountry: member.placeOfDeathCountry
-    })
+    }),
+    documentDeadlineDate: getDeathDocumentDeadlineDate(member.dateOfDeath)
   }))
 }
 
@@ -7315,7 +7317,8 @@ export const fetchDeceasedMembersActionAdmin = async () => {
       dateOfDeath: member.dateOfDeath,
       documents,
       placeOfDeathCountry: member.placeOfDeathCountry
-    })
+    }),
+    documentDeadlineDate: getDeathDocumentDeadlineDate(member.dateOfDeath)
   }))
 }
 
