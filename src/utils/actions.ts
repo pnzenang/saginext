@@ -88,6 +88,7 @@ import {
 } from './profile-actions'
 import { associationPaymentLedgerEventTypes, associationPaymentTypes } from './sagi-payment-ledger'
 import { isDeathCountryOption } from './countries'
+import { sendPushToAdmin, sendPushToAssociations, type PushMessage } from './push-notifications'
 
 const randomMatriculation = customAlphabet('1234567890', 6)
 const MEMBER_REMOVAL_RESTORE_WINDOW_MS = 48 * 60 * 60 * 1000
@@ -2836,6 +2837,31 @@ export const createAssociationContributionAssessmentAction = async (
 
     revalidatePaymentViews()
 
+    const dueDateText = dueDate.toLocaleDateString('en-US', {
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+      year: 'numeric'
+    })
+
+    after(() =>
+      sendPushToAssociations(
+        new Map<string, PushMessage>(
+          groupEntries.map(group => [
+            group.associationCode,
+            {
+              body: `Your group owes ${currencyFormatter.format(group.amountOwed)} for ${group.vestedMembersCount} vested member${
+                group.vestedMembersCount === 1 ? '' : 's'
+              }. Due ${dueDateText}.`,
+              tag: 'contribution-published',
+              title: 'New SAGI contribution',
+              url: '/contributions'
+            }
+          ])
+        )
+      )
+    )
+
     return {
       message: `Published contribution table for ${publishedDeathCount} death${
         publishedDeathCount === 1 ? '' : 's'
@@ -3468,6 +3494,17 @@ export const saveAssociationContributionPaymentAction = async (
       if (uploadedProofDocument) {
         revalidateIssueNoteViews()
       }
+
+      after(() =>
+        sendPushToAdmin({
+          body: `${associationCode} sent ${currencyFormatter.format(amountSent)}${
+            uploadedProofDocument ? ' with proof of payment' : ''
+          }. Please verify it.`,
+          tag: `contribution-payment-${associationCode}`,
+          title: 'Contribution payment submitted',
+          url: '/admin-contribution-payments'
+        })
+      )
 
       return {
         message: `Added contribution payment: ${currencyFormatter.format(amountSent)}. Total sent: ${currencyFormatter.format(decimalToNumber(payment.amountSent))}.${uploadedProofDocument ? ' Proof of payment uploaded.' : ''}`
@@ -7158,6 +7195,14 @@ export const createDeceasedMemberAction = async (provState: any, formData: FormD
     revalidatePaymentViews()
     revalidateDeathDocumentationViews()
     after(() => sendDeathAnnouncementAcknowledgmentToDelegate(member.associationCode))
+    after(() =>
+      sendPushToAdmin({
+        body: `${member.associationCode}: ${member.firstName} ${member.lastAndMiddleNames} passed away on ${validatedFields.dateOfDeath}.`,
+        tag: `death-${member.id}`,
+        title: 'New death announcement',
+        url: '/admin-all-deceased'
+      })
+    )
   } catch (error) {
     return renderError(error)
   }

@@ -1,4 +1,4 @@
-const cacheVersion = 'sagi-pwa-v1'
+const cacheVersion = 'sagi-pwa-v2'
 const shellCacheName = `${cacheVersion}-shell`
 const staticCacheName = `${cacheVersion}-static`
 
@@ -81,6 +81,48 @@ self.addEventListener('fetch', event => {
         .catch(() => cachedResponse || Response.error())
 
       return cachedResponse || fetchedResponse
+    })
+  )
+})
+
+// Push notifications: the server sends { title, body, url, tag }.
+self.addEventListener('push', event => {
+  let message = {}
+
+  try {
+    message = event.data ? event.data.json() : {}
+  } catch {
+    message = { body: event.data ? event.data.text() : '' }
+  }
+
+  const title = message.title || 'SAGI'
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      badge: '/favicon/android-chrome-192x192.png',
+      body: message.body || '',
+      data: { url: message.url || '/' },
+      icon: '/favicon/android-chrome-192x192.png',
+      tag: message.tag
+    })
+  )
+})
+
+// Tapping a notification opens its page, reusing an open SAGI window when there is one.
+self.addEventListener('notificationclick', event => {
+  event.notification.close()
+
+  const targetUrl = new URL(event.notification.data?.url || '/', self.location.origin).href
+
+  event.waitUntil(
+    self.clients.matchAll({ includeUncontrolled: true, type: 'window' }).then(windowClients => {
+      const sagiWindow = windowClients.find(client => new URL(client.url).origin === self.location.origin)
+
+      if (sagiWindow) {
+        return sagiWindow.focus().then(client => (client && 'navigate' in client ? client.navigate(targetUrl) : client))
+      }
+
+      return self.clients.openWindow(targetUrl)
     })
   )
 })

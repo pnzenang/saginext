@@ -451,3 +451,17 @@ model DelegateIssueNoteMessage {
   @@index([cloudinaryPublicId])
   @@index([createdAt])
 }
+
+// A phone or browser that turned on push notifications. One user can have several devices.
+model PushSubscription {
+  id        String   @id @default(uuid())
+  clerkId   String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clerkId])
+}

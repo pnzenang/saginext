@@ -40,6 +40,7 @@
     "use-mask-input": "^3.9.0",
     "use-pagination": "link:hooks/use-pagination",
     "use-pagination-hook": "^1.0.2",
+    "web-push": "^3.6.7",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
@@ -49,6 +50,7 @@
     "@types/node": "22.19.3",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
+    "@types/web-push": "^3.6.4",
     "eslint": "9.39.2",
     "eslint-config-next": "16.1.1",
     "eslint-config-prettier": "10.1.8",

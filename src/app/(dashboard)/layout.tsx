@@ -10,6 +10,7 @@ import { redirect } from 'next/navigation'
 import { LanguageToggle } from '@/components/global/LanguageToggle'
 import SidebarGroupedMenuItems from '@/components/dashboard/SidebarGroupedMenuItems'
 import { ModeToggle } from '@/components/layout/mode-toggle/mode-toggle'
+import { PushNotificationToggle } from '@/components/global/PushNotificationToggle'
 import LogoSmall from '@/components/logoSmall'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -309,6 +310,7 @@ const PagesLayout = async ({ children }: Readonly<{ children: ReactNode }>) => {
               </div>
               <div className='flex shrink-0 items-center justify-center gap-x-2 sm:gap-x-3'>
                 <LanguageToggle initialLanguage={language} size='xs' />
+                {authData.userId ? <PushNotificationToggle language={language} /> : null}
                 <ModeToggle />
 
                 <UserButton />
