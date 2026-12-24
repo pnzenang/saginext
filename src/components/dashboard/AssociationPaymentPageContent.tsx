@@ -90,7 +90,6 @@ const associationPaymentCopy = {
     paymentNotFoundSummary: (amount: string) => `Your ${amount} was not found. Please upload proof of payment in the amount form.`,
     paymentProofHelp: `Upload the Zelle confirmation, receipt, or transaction screenshot requested by SAGI. PDF or image, up to ${maxDocumentationFileSizeMb} MB.`,
     paymentProofTooLarge: documentationFileTooLargeMessages.en,
-    takePhoto: 'Take a photo',
     preparingPhoto: 'Preparing photo…',
     paymentProofLabel: 'Proof of payment',
     paymentQrAlt: 'SAGI payment QR code',
@@ -147,7 +146,6 @@ const associationPaymentCopy = {
       `Votre paiement de ${amount} n’a pas été retrouvé. Veuillez téléverser une preuve de paiement dans le formulaire du montant.`,
     paymentProofHelp: `Téléversez la confirmation Zelle, le reçu ou la capture de transaction demandée par SAGI. PDF ou image, jusqu'à ${maxDocumentationFileSizeMb} Mo.`,
     paymentProofTooLarge: documentationFileTooLargeMessages.fr,
-    takePhoto: 'Prendre une photo',
     preparingPhoto: 'Préparation de la photo…',
     paymentProofLabel: 'Preuve de paiement',
     paymentQrAlt: 'Code QR de paiement SAGI',
@@ -205,7 +203,6 @@ type PaymentFormProps = {
   proofHelp?: string
   proofLabel?: string
   proofTooLargeMessage?: string
-  takePhotoLabel?: string
   preparingPhotoLabel?: string
   proofUploadRequired?: boolean
   submitText: string
@@ -236,7 +233,6 @@ const PaymentForm = ({
   proofHelp,
   proofLabel,
   proofTooLargeMessage,
-  takePhotoLabel,
   preparingPhotoLabel,
   proofUploadRequired = false,
   submitText,
@@ -286,7 +282,6 @@ const PaymentForm = ({
               name='documentFile'
               accept={paymentProofAccept}
               tooLargeMessage={proofTooLargeMessage}
-              takePhotoLabel={takePhotoLabel}
               preparingPhotoLabel={preparingPhotoLabel}
               className='bg-background text-foreground'
               required
@@ -800,7 +795,6 @@ const AssociationPaymentPageContent = (props: AssociationPaymentPageContentProps
             proofHelp={copy.paymentProofHelp}
             proofLabel={copy.paymentProofLabel}
             proofTooLargeMessage={copy.paymentProofTooLarge}
-            takePhotoLabel={copy.takePhoto}
             preparingPhotoLabel={copy.preparingPhoto}
             proofUploadRequired={Boolean(activeNotFoundPayment)}
             submitText={isContributionPayment ? copy.contributionSubmit : copy.registrationSubmit}
