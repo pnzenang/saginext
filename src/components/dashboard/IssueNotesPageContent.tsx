@@ -76,6 +76,8 @@ const issueNotesCopy = {
     association: 'Association',
     attachmentHelp: `Optional PDF or image, up to ${maxDocumentationFileSizeMb} MB.`,
     attachmentTooLarge: documentationFileTooLargeMessages.en,
+    takePhoto: 'Take a photo',
+    preparingPhoto: 'Preparing photo…',
     attachmentLabel: 'Attach document',
     body: 'Message',
     clear: 'Clear',
@@ -127,6 +129,8 @@ const issueNotesCopy = {
     association: 'Association',
     attachmentHelp: `PDF ou image facultatif, jusqu'à ${maxDocumentationFileSizeMb} Mo.`,
     attachmentTooLarge: documentationFileTooLargeMessages.fr,
+    takePhoto: 'Prendre une photo',
+    preparingPhoto: 'Préparation de la photo…',
     attachmentLabel: 'Joindre un document',
     body: 'Message',
     clear: 'Effacer',
@@ -364,6 +368,8 @@ const CreateIssueNoteForm = ({
               name='documentFile'
               accept={documentAccept}
               tooLargeMessage={copy.attachmentTooLarge}
+              takePhotoLabel={copy.takePhoto}
+              preparingPhotoLabel={copy.preparingPhoto}
               className='bg-background'
             />
           </div>
@@ -523,6 +529,8 @@ const IssueNoteCard = ({
                 name='documentFile'
                 accept={documentAccept}
                 tooLargeMessage={copy.attachmentTooLarge}
+                takePhotoLabel={copy.takePhoto}
+                preparingPhotoLabel={copy.preparingPhoto}
                 className='bg-background'
               />
             </div>
