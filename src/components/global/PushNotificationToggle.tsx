@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import type { AppLanguage } from '@/lib/i18n'
 import { deletePushSubscriptionAction, savePushSubscriptionAction } from '@/utils/push-actions'
 
-type PushState = 'loading' | 'unsupported' | 'needs-install' | 'blocked' | 'off' | 'on'
+type PushState = 'loading' | 'unsupported' | 'not-configured' | 'needs-install' | 'blocked' | 'off' | 'on'
 
 const text = {
   en: {
@@ -22,6 +22,7 @@ const text = {
     on: 'Notifications are on for this device.',
     titleOff: 'Turn on notifications',
     titleOn: 'Notifications are on (tap to turn off)',
+    notConfigured: 'Notifications are not set up on the SAGI server yet (missing public key).',
     unsupported: 'This browser does not support notifications.'
   },
   fr: {
@@ -34,6 +35,7 @@ const text = {
     on: 'Les notifications sont activées sur cet appareil.',
     titleOff: 'Activer les notifications',
     titleOn: 'Notifications activées (toucher pour désactiver)',
+    notConfigured: 'Les notifications ne sont pas encore configurées sur le serveur SAGI (clé publique manquante).',
     unsupported: 'Ce navigateur ne prend pas en charge les notifications.'
   }
 } satisfies Record<AppLanguage, Record<string, string>>
@@ -61,7 +63,7 @@ const readPushState = async (): Promise<PushState> => {
   const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 
   if (!supported) return isIos() && !isInstalledApp() ? 'needs-install' : 'unsupported'
-  if (!vapidPublicKey) return 'unsupported'
+  if (!vapidPublicKey) return 'not-configured'
   if (Notification.permission === 'denied') return 'blocked'
 
   const registration = await navigator.serviceWorker.getRegistration('/')
@@ -82,8 +84,9 @@ export const PushNotificationToggle = ({ language }: { language: AppLanguage }) 
       .then(nextState => {
         if (isMounted) setState(nextState)
       })
-      .catch(() => {
+      .catch(error => {
         if (isMounted) setState('unsupported')
+        console.error('Could not read the notification status', error)
       })
 
     return () => {
@@ -91,7 +94,7 @@ export const PushNotificationToggle = ({ language }: { language: AppLanguage }) 
     }
   }, [])
 
-  if (state === 'loading' || state === 'unsupported') return null
+  if (state === 'loading') return null
 
   const turnOn = async () => {
     const permission = await Notification.requestPermission()
@@ -140,6 +143,12 @@ export const PushNotificationToggle = ({ language }: { language: AppLanguage }) 
   }
 
   const handleClick = async () => {
+    if (state === 'not-configured' || state === 'unsupported') {
+      toast(state === 'not-configured' ? copy.notConfigured : copy.unsupported)
+
+      return
+    }
+
     if (state === 'needs-install') {
       toast(copy.needsInstall)
 
@@ -164,7 +173,14 @@ export const PushNotificationToggle = ({ language }: { language: AppLanguage }) 
   }
 
   const title = state === 'on' ? copy.titleOn : copy.titleOff
-  const Icon = isBusy ? Loader2 : state === 'on' ? BellRing : state === 'blocked' ? BellOff : Bell
+
+  const Icon = isBusy
+    ? Loader2
+    : state === 'on'
+      ? BellRing
+      : state === 'blocked' || state === 'not-configured' || state === 'unsupported'
+        ? BellOff
+        : Bell
 
   return (
     <Button
