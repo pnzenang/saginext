@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "org.mysagi.app",
+      "sha256_cert_fingerprints": [
+        "56:B5:B1:9E:D4:11:A7:52:26:50:88:5A:B9:71:8B:93:AA:AA:EE:1D:99:F8:BC:0D:C5:CF:36:80:B8:18:A0:C6"
+      ]
+    }
+  }
+]

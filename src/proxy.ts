@@ -3,10 +3,14 @@ import { NextResponse } from 'next/server'
 
 const isPublicRoute = createRouteMatcher([
   '/',
+
+  // Proves the Android app (org.mysagi.app) belongs to this site; must be readable signed out.
+  '/.well-known/assetlinks.json',
   '/api/language',
   '/blog(.*)',
   '/manifest.json',
   '/monthly-contribution',
+  '/privacy',
   '/robots.txt',
   '/sign-in(.*)',
   '/sign-up(.*)',
