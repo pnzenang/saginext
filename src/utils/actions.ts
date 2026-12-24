@@ -87,6 +87,7 @@ import {
   updateProfileAction as updateProfileActionBase
 } from './profile-actions'
 import { associationPaymentLedgerEventTypes, associationPaymentTypes } from './sagi-payment-ledger'
+import { isDeathCountryOption } from './countries'
 
 const randomMatriculation = customAlphabet('1234567890', 6)
 const MEMBER_REMOVAL_RESTORE_WINDOW_MS = 48 * 60 * 60 * 1000
@@ -7969,8 +7970,8 @@ export const updateDeathDocumentationDetailsAction = async (
       throw new Error('Family contact phone number should be at least 7 characters.')
     }
 
-    if (placeOfDeathCountry.length < 2) {
-      throw new Error('Country of death should be at least 2 characters.')
+    if (!isDeathCountryOption(placeOfDeathCountry)) {
+      throw new Error('Please choose the country of death from the list.')
     }
 
     const deceasedMember = await db.deceasedMember.findUnique({

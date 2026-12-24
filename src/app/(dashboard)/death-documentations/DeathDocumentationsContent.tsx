@@ -10,7 +10,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import { deathCountryOptions, getDeathCountryDefault } from '@/utils/countries'
 import {
   countSubmittedDeathDocuments,
   hasDeathDocumentationDetails,
@@ -317,13 +319,27 @@ const DeathDocumentationDetailsForm = ({ deceasedMember }: { deceasedMember: Dea
           </div>
           <div className='grid gap-1.5'>
             <Label htmlFor={`${deceasedMember.id}-placeOfDeathCountry`}>Country of death</Label>
-            <Input
-              id={`${deceasedMember.id}-placeOfDeathCountry`}
+            <Select
               name='placeOfDeathCountry'
-              defaultValue={deceasedMember.placeOfDeathCountry ?? ''}
-              placeholder='United States'
+              defaultValue={getDeathCountryDefault(deceasedMember.placeOfDeathCountry) || undefined}
               required
-            />
+            >
+              <SelectTrigger id={`${deceasedMember.id}-placeOfDeathCountry`} className='w-full'>
+                <SelectValue placeholder='Select a country' />
+              </SelectTrigger>
+              <SelectContent className='max-h-72'>
+                {deathCountryOptions.map(country => (
+                  <SelectItem key={country} value={country}>
+                    {country}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {countryOfDeath && !getDeathCountryDefault(countryOfDeath) ? (
+              <p className='text-muted-foreground text-xs'>
+                Previously entered: {countryOfDeath}. Please choose the matching country from the list.
+              </p>
+            ) : null}
           </div>
         </div>
         <SubmitButton
