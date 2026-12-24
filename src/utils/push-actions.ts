@@ -3,6 +3,7 @@
 import { auth } from '@clerk/nextjs/server'
 
 import db from './db'
+import { isPushConfigured } from './push-notifications'
 
 type BrowserPushSubscription = {
   endpoint?: string
@@ -17,6 +18,14 @@ export const savePushSubscriptionAction = async (
   const { userId } = await auth()
 
   if (!userId) return { ok: false, message: 'Please sign in to turn on notifications.' }
+
+  if (!isPushConfigured()) {
+    return {
+      ok: false,
+      message:
+        'Notifications are not fully set up on the SAGI server yet (missing private key). Please try again later.'
+    }
+  }
 
   const endpoint = subscription.endpoint?.trim()
   const p256dh = subscription.keys?.p256dh?.trim()

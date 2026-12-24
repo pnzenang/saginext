@@ -1,6 +1,7 @@
 import webpush, { WebPushError } from 'web-push'
 
 import db from './db'
+import { vapidPublicKey } from './push-config'
 
 export type PushMessage = {
   title: string
@@ -18,12 +19,12 @@ let vapidConfigured: boolean | null = null
 const ensureVapidConfigured = () => {
   if (vapidConfigured !== null) return vapidConfigured
 
-  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+  const publicKey = vapidPublicKey
   const privateKey = process.env.VAPID_PRIVATE_KEY
   const subject = process.env.VAPID_SUBJECT || 'mailto:info@sagiusa.org'
 
   if (!publicKey || !privateKey) {
-    console.warn('Push notifications are off: NEXT_PUBLIC_VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY is missing.')
+    console.warn('Push notifications are off: VAPID_PRIVATE_KEY is missing.')
     vapidConfigured = false
 
     return false

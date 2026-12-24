@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import type { AppLanguage } from '@/lib/i18n'
+import { vapidPublicKey } from '@/utils/push-config'
 import { deletePushSubscriptionAction, savePushSubscriptionAction } from '@/utils/push-actions'
 
 type PushState = 'loading' | 'unsupported' | 'not-configured' | 'needs-install' | 'blocked' | 'off' | 'on'
@@ -39,8 +40,6 @@ const text = {
     unsupported: 'Ce navigateur ne prend pas en charge les notifications.'
   }
 } satisfies Record<AppLanguage, Record<string, string>>
-
-const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ''
 
 const urlBase64ToUint8Array = (base64: string) => {
   const padding = '='.repeat((4 - (base64.length % 4)) % 4)
