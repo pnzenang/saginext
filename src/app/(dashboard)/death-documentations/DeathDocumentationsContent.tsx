@@ -170,11 +170,9 @@ const DocumentationSlot = ({
   deceasedMember,
   documentType,
   isAdminUser,
-  notRequired = false,
   uploadedDocument
 }: {
   allowUpload?: boolean
-  notRequired?: boolean
   currentUserId: string
   deceasedMember: DeathDocumentationCase
   documentType: DeceasedMemberDocumentType
@@ -194,7 +192,7 @@ const DocumentationSlot = ({
       id={uploadedDocument ? getDocumentAnchorId(uploadedDocument.id) : undefined}
       className={cn(
         'bg-muted/20 grid min-w-0 scroll-mt-24 gap-4 rounded-md border p-4 target:ring-2 target:ring-amber-500 target:ring-offset-2',
-        isAdminUser && !notRequired && uploadedDocument?.status === 'submitted'
+        isAdminUser && uploadedDocument?.status === 'submitted'
           ? 'border-amber-300 bg-amber-50/60 dark:border-amber-900 dark:bg-amber-950/20'
           : null
       )}
@@ -213,11 +211,7 @@ const DocumentationSlot = ({
             <p className='text-muted-foreground mt-1 text-xs'>Not uploaded yet</p>
           )}
         </div>
-        {uploadedDocument && notRequired ? (
-          <Badge variant='outline' className='text-muted-foreground shrink-0'>
-            Not required
-          </Badge>
-        ) : uploadedDocument ? (
+        {uploadedDocument ? (
           <Badge
             variant='outline'
             className={cn('shrink-0 capitalize', getDocumentStatusClassName(uploadedDocument.status))}
@@ -267,9 +261,7 @@ const DocumentationSlot = ({
         </p>
       )}
 
-      {isAdminUser && uploadedDocument && !notRequired ? (
-        <ReviewDocumentControls uploadedDocument={uploadedDocument} />
-      ) : null}
+      {isAdminUser && uploadedDocument ? <ReviewDocumentControls uploadedDocument={uploadedDocument} /> : null}
     </div>
   )
 }
@@ -386,12 +378,6 @@ const DeceasedMemberDocumentationCard = ({
     deceasedMember.documents.map(uploadedDocument => [uploadedDocument.documentType, uploadedDocument])
   )
 
-  // Uploads whose type isn't required for this place of death (e.g. U.S. documents uploaded before the country
-  // was set to Cameroon). Shown read-only so nothing disappears, but they don't need review.
-  const notRequiredDocuments = deceasedMember.documents.filter(
-    uploadedDocument => !requiredDocumentTypes.includes(uploadedDocument.documentType as DeceasedMemberDocumentType)
-  )
-
   return (
     <Card
       className={cn(
@@ -475,32 +461,6 @@ const DeceasedMemberDocumentationCard = ({
               </div>
             </div>
           )}
-
-          {countryOfDeath && notRequiredDocuments.length > 0 ? (
-            <div className='grid gap-3'>
-              <div>
-                <h3 className='text-muted-foreground text-sm font-extrabold'>Not required for this place of death</h3>
-                <p className='text-muted-foreground mt-1 text-xs'>
-                  These files were uploaded before the country of death was set. They are not needed and do not need
-                  review.
-                </p>
-              </div>
-              <div className='grid w-full min-w-0 gap-4 opacity-70 lg:grid-cols-2 2xl:grid-cols-4'>
-                {notRequiredDocuments.map(uploadedDocument => (
-                  <DocumentationSlot
-                    key={uploadedDocument.id}
-                    allowUpload={false}
-                    currentUserId={currentUserId}
-                    deceasedMember={deceasedMember}
-                    documentType={uploadedDocument.documentType as DeceasedMemberDocumentType}
-                    isAdminUser={isAdminUser}
-                    notRequired
-                    uploadedDocument={uploadedDocument}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : null}
         </div>
       </CardContent>
     </Card>

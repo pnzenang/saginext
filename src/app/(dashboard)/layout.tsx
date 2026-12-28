@@ -27,7 +27,7 @@ import db from '@/utils/db'
 import { dashboardText, languageCookieName, normalizeLanguage, translateDashboardMenuItems } from '@/lib/i18n'
 import { getPagesItems } from '@/utils/links'
 import { contributionPaymentAlertType, registrationPaymentAlertType } from '@/utils/payment-constants'
-import { needsDelegateDeathDocumentationAction } from '@/utils/death-documentation-alerts'
+import { countSubmittedDeathDocuments, needsDelegateDeathDocumentationAction } from '@/utils/death-documentation-alerts'
 
 export const dynamic = 'force-dynamic'
 
@@ -145,12 +145,33 @@ const getDelegateDeathDocumentationAlertCount = async (userId: string) => {
   return deceasedMembers.filter(needsDelegateDeathDocumentationAction).length
 }
 
-const getAdminDeathDocumentationAlertCount = () =>
-  db.deceasedMemberDocument.count({
+// Counts only submitted documents that are required for the case's place of death, so files left in slots
+// that are not required (e.g. international documents on a U.S. death) don't show up as waiting for review.
+const getAdminDeathDocumentationAlertCount = async () => {
+  const deceasedMembers = await db.deceasedMember.findMany({
+    select: {
+      documents: {
+        select: {
+          documentType: true,
+          status: true
+        },
+        where: {
+          status: 'submitted'
+        }
+      },
+      placeOfDeathCountry: true
+    },
     where: {
-      status: 'submitted'
+      documents: {
+        some: {
+          status: 'submitted'
+        }
+      }
     }
   })
+
+  return countSubmittedDeathDocuments(deceasedMembers)
+}
 
 type DashboardSidebarActionCounts = Record<string, number>
 
